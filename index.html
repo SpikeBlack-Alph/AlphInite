@@ -50,6 +50,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;cursor:pointer}
 #hud{position:absolute;inset:0 0 auto;padding:7px 14px 0;text-align:center;pointer-events:none;text-shadow:0 0 3px #020806,0 0 10px #020806,0 0 18px #020806}
 #hud button{pointer-events:auto;background:none;border:0;clip-path:none;min-height:30px;padding:2px 10px;color:var(--o);text-shadow:inherit}
+#ny{position:absolute;left:0;right:0;top:clamp(37px,calc(14px + 2.1vw),50px);z-index:2;height:0;transform:rotate(-4deg)}#ny span{display:inline-block;position:relative;background:linear-gradient(#ffdf7a,#ffb93a);color:#2a1500;font-weight:700;font-size:clamp(14px,1.15vw,18px);line-height:1;padding:6px 16px 7px;text-shadow:none;white-space:nowrap;box-shadow:0 3px 12px #000b}#ny span:before,#ny span:after{content:"";position:absolute;z-index:-1;top:6px;width:20px;height:100%;background:#b8741a}#ny span:before{right:calc(100% - 7px);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}#ny span:after{left:calc(100% - 7px);clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 #title{font-size:clamp(34px,3vw,46px);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 2px #020806,0 0 14px var(--j),0 2px 0 #0b5a3a}
 #gate{position:fixed;inset:0;z-index:99;background:#04100c;overflow:auto;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:28px 22px}#gate h1{font-size:clamp(38px,12vw,64px);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 18px var(--j)}#gate p{margin:0;max-width:34ch;font-size:18px}#gate img{width:92px;height:92px;border-radius:50%}#gate textarea{max-width:420px;height:90px}body.gated{min-width:0;min-height:0}body.gated #app{display:none}
 #cnt{font-size:clamp(25px,7vw,44px);font-variant-numeric:tabular-nums}
@@ -64,7 +65,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 <div id="app">
 <section id="scene" aria-label="The mine">
 <canvas id="cv" tabindex="0" role="button" aria-label="Mine the block"></canvas>
-<div id="hud"><h1 id="title">Alphinite</h1><div id="tag">The infinite mine</div><button id="name" data-a="name">My mine</button><div id="cnt" class="big">0</div><div id="hps">0 per second</div><div id="net" hidden><span id="nett"></span><i><u id="netb"></u></i></div><div id="chal" hidden></div></div>
+<div id="hud"><h1 id="title">Alphinite</h1><div id="ny" hidden><span>Happy new year, Spike</span></div><div id="tag">The infinite mine</div><button id="name" data-a="name">My mine</button><div id="cnt" class="big">0</div><div id="hps">0 per second</div><div id="net" hidden><span id="nett"></span><i><u id="netb"></u></i></div><div id="chal" hidden></div></div>
 <div id="bufs"></div>
 <div id="offer" hidden></div>
 <button id="news" data-a="news">Welcome to the mine.</button>
@@ -274,7 +275,7 @@ const SPECIAL=[
 ['p2','Nugget net','Nugget effects last 50% longer',8e8,()=>S.nug>=16,{nd:1.5}],
 ['p3','Nugget radar','Nuggets appear 33% more often',8e12,()=>S.nug>=50,{nf:.75}],
 ['p4','Tame nugget','Nugget effects last 33% longer',8e17,()=>S.nug>=100,{nd:1.33}],
-['w1','Whale sonar','Whales swallow output, then repay it with interest once popped',6e10,()=>S.run>=2e10,{whale:1}],
+['w1','Whale sonar','Whales swallow output and repay it with interest once popped. What they hold grows with your mine',6e10,()=>S.run>=2e10,{whale:1}],
 ['w2','Foam harpoon','Whales pay back 25% more',6e14,()=>S.pop>=8,{wm:1.25}],
 ['w3','Whale song','Whales arrive twice as fast',6e16,()=>S.pop>=24,{wf:.5}],
 ['s1','KVM switch','ThinkPods +2% per Logitoch B100',3e5,()=>S.b[0]>=15&&S.b[3]>=15,{syn:[3,0,.02]}],
@@ -601,9 +602,9 @@ function dur(s){s=Math.max(0,Math.round(s));const d=s/86400|0,h=s%86400/3600|0,m
 /* ============ STATE ============ */
 const KEY='alphoria-save', NB=B.length;
 const fresh=()=>({v:2,name:'My mine',alph:0,run:0,all:0,clicks:0,bursts:0,blocks:0,nug:0,pop:0,casts:0,fails:0,cmds:0,cat:0,mods:0,cdA:0,cdB:0,cdP:0,pfu:0,cdH:0,ovc:0,cdC:0,cdM:0,cdK:0,catD:0,catN:0,ch:'',chd:{},read:{},cht:0,sty:0,tx:0,lb:0,end:0,scn:2,seen:-1,st:0,xb:0,play:0,start:Date.now(),last:Date.now(),
-  b:Array(NB).fill(0),up:{},ach:{},tal:{},frag:{},gen:0,spent:0,forks:0,voc:0,gas:30,q:0,shard:0,bt:0,nt:60,x17:0,theme:0,
-  wh:[],m:{own:[0,0,0,0,0,0],cost:[0,0,0,0,0,0],p:[1,1,1,1,1,1],v:[0,0,0,0,0,0],wins:0,gain:0,t:0},opt:{snd:1,fx:1,ck:0,vol:1,sh:1,mi:1,mo:1,ac:1,mu:1}});
-let S=fresh(), D={raw:0,hps:0,click:1,P:[]}, buffs=[], hist=TOK.map(()=>[1]), tab='shop', qty=1, dirty=true;
+  b:Array(NB).fill(0),up:{},ach:{},tal:{},qd:{},frag:{},gen:0,spent:0,forks:0,voc:0,gas:30,q:0,shard:0,bt:0,nt:60,x17:0,theme:0,
+  wh:[],m:{h:TOK.map(()=>[1]),own:[0,0,0,0,0,0],cost:[0,0,0,0,0,0],p:[1,1,1,1,1,1],v:[0,0,0,0,0,0],wins:0,gain:0,t:0},opt:{snd:1,fx:1,ck:0,vol:1,sh:1,mi:1,mo:1,ac:1,mu:1}});
+let S=fresh(), D={raw:0,hps:0,click:1,P:[]}, buffs=[], tab='shop', qty=1, dirty=true;
 const nAch=()=>Object.keys(S.ach).length, nUp=()=>Object.keys(S.up).length, rigs=()=>U.reduce((s,u)=>s+(u.rig&&S.up[u.id]?1:0),0);
 const E={};
 const CRW=.01;
@@ -661,8 +662,8 @@ function tick(dt){
   if(!nugOn){S.nt-=dt;if(S.nt<=0&&S.run>100&&S.ch!=='dark')showNug()}
   else if((nugOn.t-=dt)<=0)hideNug();
   else if(S.cat>=500&&S.cat<NAP&&!nugOn.bad&&nugOn.t<2.5){catHappy=90;catchNug();toast('The cat caught a nugget','You were busy. It was not.')}
-  if(E.whale){const max=6+(S.tal.wh?2:0);if(S.wh.length<max&&Math.random()<dt/(100*E.wf)){S.wh.push({e:0,h:8,w:Math.random()<.02?1:0,a:rnd(0,6.28)});live()}
-    for(const w of S.wh)w.e+=D.raw*D.bp*.03*S.wh.length*dt}
+  if(E.whale){const max=6+(S.tal.wh?2:0);if(S.wh.length<max&&Math.random()<dt/(100*E.wf)){S.wh.push({e:0,s:WHB,h:8,w:Math.random()<.02?1:0,a:rnd(0,6.28)});live()}
+    for(const w of S.wh){const k=D.bp*.03*S.wh.length*dt;w.s=(w.s||0)+k;w.e+=D.raw*k}}
   const cr=dt*(E.cron?2:1);S.cdA=Math.max(0,S.cdA-cr);S.cdB=Math.max(0,S.cdB-cr);S.cdP=Math.max(0,S.cdP-cr);S.cdH=Math.max(0,S.cdH-cr);S.cdC=Math.max(0,S.cdC-cr);S.cdK=Math.max(0,S.cdK-dt);if(S.cdM>0&&(S.cdM-=dt)<=0){S.cdM=0;eraNow=-1}
   if(S.st>0){S.st+=Math.min(S.st*.01/60,D.raw*.05)*dt;live()}
   if(S.b[RK])S.gas=Math.min(gasMax(),S.gas+dt/18*(S.tal.gas?2:1));
@@ -674,7 +675,7 @@ function market(){
   const m=S.m;TOK.forEach((t,i)=>{
     if(Math.random()<.09)m.v[i]=pick([-.09,-.04,0,0,.04,.09]);
     m.p[i]*=1+m.v[i]+rnd(-.05,.05)+(1-m.p[i])*.03; if(Math.random()<.015)m.p[i]*=pick([.6,1.6]);
-    m.p[i]=Math.min(4,Math.max(.15,m.p[i])); hist[i].push(m.p[i]); if(hist[i].length>60)hist[i].shift();
+    m.p[i]=Math.min(4,Math.max(.15,m.p[i])); m.h[i].push(+m.p[i].toFixed(3)); if(m.h[i].length>60)m.h[i].shift();
   }); if(tab==='market')dirty=true;
 }
 const cap=()=>(20+S.b[MK])*(S.voc===3?2:1), tokP=i=>S.m.p[i]*TOK[i].k*Math.max(D.raw,1);
@@ -749,8 +750,10 @@ function catchNug(){
   if(own.length){const i=pick(own),m=1+S.b[i]*.1;buff(B[i].n+' x'+f(m),32,{p:m});return toast(B[i].p+' in sync','Output x'+f(m)+'.')}
   buff('Bull run x8',64,{p:8});toast('Bull run','Output x8.');
 }
+/* a whale is worth seconds of output, paid at the output of the moment it pops: what it holds grows with the mine. Never less than what it swallowed */
+const WHB=20,WHK=1.25,whVal=w=>Math.max(w.e,(w.s||0)*D.raw)*WHK*E.wm*(w.w?5:1);
 function hitWhale(k,x,y){const w=S.wh[k];w.h--;whHit.set(w,performance.now());say(140,.08,'sine');spark(x,y,4,w.w?'#fff':'#39d5e6');if(w.h>0)return;
-  const g=w.e*1.2*E.wm*(w.w?5:1);S.wh.splice(k,1);S.pop++;gain(g);live();for(let i=0;i<3;i++)coin(x+rnd(-24,24),y+rnd(-14,14),1);float('+'+f(g),x,y-46,1);spark(x,y,34,w.w?'#fff':'#39d5e6');purr();if(w.w)give('white')}
+  const g=whVal(w);S.wh.splice(k,1);S.pop++;gain(g);live();for(let i=0;i<3;i++)coin(x+rnd(-24,24),y+rnd(-14,14),1);float('+'+f(g),x,y-46,1);spark(x,y,34,w.w?'#fff':'#39d5e6');purr();if(w.w)give('white')}
 function cast(i){const c=CON[i];if(S.gas<c[1])return;S.gas-=c[1];S.casts++;const ok=Math.random()>=risk(i);if(!ok){S.fails++;give('fail')}
   say(ok?700:120,.2,ok?'triangle':'sawtooth');
   if(i===0){const g=D.raw*(ok?1200:480);if(ok)gain(g);else S.alph=Math.max(0,S.alph-g)}
@@ -767,11 +770,13 @@ function trade(i,n){const p=tokP(i),m=S.m;
   else{if(!m.own[i])return;const g=m.own[i]*p;S.alph+=g;const w=m.p[i]>m.cost[i];if(w){m.wins++;m.gain+=(m.p[i]-m.cost[i])*TOK[i].k*D.raw*m.own[i]}m.own[i]=0;toast(w?'Sold at a profit':'Sold at a loss',w?'You will talk about it for weeks.':'"It was a long-term investment."')}
   say(n>0?400:600,.1,'square');dirty=true}
 function fork(voc,chal){const g=essGain();const k=S,n=fresh();
-  for(const x of ['name','all','clicks','bursts','blocks','nug','pop','casts','fails','cmds','cat','mods','cdA','cdB','cdP','pfu','cdH','ovc','cdC','cdM','cdK','catD','catN','chd','read','sty','tx','lb','end','scn','seen','play','start','ach','tal','frag','spent','q','x17','theme','opt'])n[x]=k[x];
+  for(const x of ['name','all','clicks','bursts','blocks','nug','pop','casts','fails','cmds','cat','mods','cdA','cdB','cdP','pfu','cdH','ovc','cdC','cdM','cdK','catD','catN','chd','read','sty','tx','lb','end','scn','seen','play','start','ach','tal','frag','spent','q','qd','x17','theme','opt'])n[x]=k[x];
   n.gen=k.gen+g;n.forks=k.forks+1;n.voc=voc||0;n.m.wins=k.m.wins;
   if(chal){n.ch=chal;n.alph=CHI[chal].s}else{if(n.tal.start){n.b[0]=16;n.b[1]=8;n.b[2]=4}if(n.chd.sprint)for(let i=0;i<6;i++)n.b[i]=16}if(n.tal.net&&chal!=='pure'){n.up.n1=n.up.n2=1}
   S=n;buffs=[];hideNug();hideUp();recalc();dirty=true;eraNow=-1;flash=1;tab='shop';save();toast('Hard fork #'+S.forks,'+'+f(g)+' crystals. The world restarts, but better.');say(90,.8,'sine');say(180,.8,'sine',.2)}
-function claim(){const q=QUESTS[S.q];if(!q||q[2]()<q[1])return;const g=Math.max(16,D.raw*q[3]);gain(g);S.q++;note1({k:'q',t:q[0],g});say(500,.1,'triangle');say(750,.16,'triangle',.08);dirty=true}
+/* Alphred's log: a finished goal is always shown before an unfinished one, so a hard goal never blocks the others. S.q goals are closed, S.qd marks the ones collected early */
+function qCur(){let first=-1;for(let i=S.q;i<QUESTS.length;i++){if(S.qd[i])continue;if(QUESTS[i][2]()>=QUESTS[i][1])return i;if(first<0)first=i}return first}
+function claim(){const qi=qCur(),q=QUESTS[qi];if(!q||q[2]()<q[1])return;const g=Math.max(16,D.raw*q[3]);gain(g);S.qd[qi]=1;while(S.qd[S.q])delete S.qd[S.q++];note1({k:'q',t:q[0],g});say(500,.1,'triangle');say(750,.16,'triangle',.08);dirty=true}
 let lastAct=Date.now();const active=()=>{lastAct=Date.now()};
 
 /* ============ TERMINAL ============ */
@@ -827,11 +832,11 @@ function clean(d){ // only accept what the game knows
   for(const k in n)if(typeof n[k]==='number')n[k]=num(d[k],n[k]);n.v=2;
   n.name=String(d.name||'My mine').slice(0,24);n.b=n.b.map((_,i)=>Math.floor(num(d.b[i])));
   const set=(o,ok)=>Object.fromEntries(Object.keys(o||{}).filter(ok).map(k=>[k,1]));
-  n.up=set(d.up,k=>Object.hasOwn(UI,k));n.ach=set(d.ach,k=>Object.hasOwn(AI,k));n.tal=set(d.tal,k=>TAL.some(t=>t.id===k));n.frag=set(d.frag,k=>/^[abcd]$/.test(k));
+  n.q=Math.min(QUESTS.length,Math.floor(n.q));n.qd=set(d.qd,k=>/^\d+$/.test(k)&&+k>n.q&&+k<QUESTS.length);n.up=set(d.up,k=>Object.hasOwn(UI,k));n.ach=set(d.ach,k=>Object.hasOwn(AI,k));n.tal=set(d.tal,k=>TAL.some(t=>t.id===k));n.frag=set(d.frag,k=>/^[abcd]$/.test(k));
   n.ch=typeof d.ch==='string'&&Object.hasOwn(CHI,d.ch)?d.ch:'';n.chd=set(d.chd,k=>Object.hasOwn(CHI,k));n.sty=Math.min(STO.length,Math.floor(n.sty));n.tx=Math.min(17,Math.floor(n.tx));n.end=n.end?1:0;if(n.end)n.sty=STO.length;else n.sty=Math.min(n.sty,STO.length-1);
   if(d.tal&&d.tal.all1)n.spent=Math.max(0,n.spent-2);n.read=set(d.read,k=>Object.hasOwn(UI,k));
-  n.wh=(Array.isArray(d.wh)?d.wh:[]).slice(0,8).map(w=>({e:num(w.e),h:num(w.h,8)||1,w:w.w?1:0,a:num(w.a)}));
-  const m=d.m||{};for(const k of ['own','cost','p'])n.m[k]=n.m[k].map((z,i)=>num((m[k]||[])[i],z));n.m.p=n.m.p.map(x=>Math.min(4,Math.max(.15,x)));n.m.wins=num(m.wins);n.m.gain=num(m.gain);
+  n.wh=(Array.isArray(d.wh)?d.wh:[]).slice(0,8).map(w=>({e:num(w.e),s:num(w.s),h:num(w.h,8)||1,w:w.w?1:0,a:num(w.a)}));
+  const m=d.m||{};for(const k of ['own','cost','p'])n.m[k]=n.m[k].map((z,i)=>num((m[k]||[])[i],z));n.m.p=n.m.p.map(x=>Math.min(4,Math.max(.15,x)));n.m.v=n.m.v.map((z,i)=>{const x=(m.v||[])[i];return typeof x==='number'&&Math.abs(x)<=.09?x:0});n.m.t=Math.min(20,num(m.t));n.m.h=n.m.h.map((z,i)=>{const l=Array.isArray((m.h||[])[i])?m.h[i].filter(x=>typeof x==='number'&&x>=.1&&x<=4).slice(-60):[];return l.length?l:[n.m.p[i]]});n.m.wins=num(m.wins);n.m.gain=num(m.gain);
   const o=d.opt||{};n.opt={snd:o.snd===0?0:1,fx:o.fx===0?0:1,ck:Math.min(3,Math.floor(num(o.ck))),vol:Math.min(2,Math.floor(num(o.vol,1))),sh:o.sh===0?0:1,mo:o.mo===0?0:1,ac:o.ac===0?0:1,mu:Math.min(2,Math.floor(num(o.mu,1))),mi:o.mi===0?0:1};n.scn=typeof d.scn==='number'&&d.scn>=0&&d.scn<7?Math.floor(d.scn):2;n.seen=typeof d.seen==='number'?Math.max(-1,Math.min(6,Math.floor(d.seen))):Math.max(-1,reached(n.all)-1);n.theme=Math.min(7,Math.floor(n.theme));n.voc=Math.min(3,Math.floor(n.voc));return n;
 }
 const reached=a=>ERAS.reduce((m,e,i)=>a>=e[0]?i:m,0);
@@ -1174,12 +1179,14 @@ function drawCat(t){if(S.cat>=NAP)return drawNap(t);const[x,y]=catPos(),h=catH()
   el(x,y,w*.42,5,'#00000088');X.save();X.translate(x,y+3);X.scale(1,br);
     if(gh<1700&&(!catHappy||buffs.some(b=>b.gh))){const a=Math.sin(gh/1700*3.14);for(let i=0;i<10;i++){const o=Math.sin(gh/45+i*1.7)*5*a;X.globalAlpha=1-.78*a;X.drawImage(im,0,i*45,390,45,-w/2+o,-h+i*h/10,w,h/10+.5);X.globalAlpha=.5*a;X.fillStyle=C;X.fillRect(-w*.36+o,-h+i*h/10,w*.72,1)}}
   else X.drawImage(im,-w/2,-h,w,h);X.restore();X.globalAlpha=1}
+/* new year ribbon over the title: from 1 January 2027, 00:01 to 3 January, 23:59, on the player's own clock */
+function party(){const t=Date.now(),on=t>=+new Date(2027,0,1,0,1)&&t<+new Date(2027,0,4);if($('ny').hidden===on)$('ny').hidden=!on}
 function whalePos(k,t){const[x,y,s]=blk(),n=S.wh.length,a=k/n*6.283+t/9000;return[x+Math.cos(a)*Math.min(W/2-52,s*2.5),y+Math.sin(a)*s*1.15]}
 /* whales: a floating hologram. The belly swells and fills with coins as they swallow, the tail beats, the mesh glitches when hit */
 const WP=[[226,82],[212,54],[178,36],[138,32],[98,42],[66,58],[36,56],[22,46],[34,76],[66,96],[104,116],[146,126],[188,120],[216,104],[190,72],[150,64],[108,72],[74,76],[176,100],[136,98],[98,94]],
 WL=[[0,14],[1,14],[2,14],[2,15],[3,15],[3,16],[4,16],[4,17],[5,17],[6,17],[8,17],[9,17],[9,20],[10,20],[10,19],[11,19],[11,18],[12,18],[13,18],[0,18],[14,15],[15,16],[16,17],[14,18],[15,18],[15,19],[16,19],[16,20],[17,20],[18,19],[19,20]],
 WB=[0,0,0,0,0,0,0,0,0,.1,.7,1,.8,.2,0,0,0,0,.35,.35,.2],WT=[[22,46],[4,34],[2,14],[22,24],[30,34],[42,18],[62,16],[52,36],[36,56]],whHit=new WeakMap(),WZ=.41;
-const whFull=w=>D.raw>0?1-Math.exp(-w.e/(D.raw*60)):0;
+const whFull=w=>D.raw>0?1-Math.exp(-Math.max(w.e/D.raw,w.s||0)/150):0;
 function drawWhale(k,t){const w=S.wh[k],[x,y]=whalePos(k,t),L=x>W/2?-1:1,c=w.w?'#f2fffa':C,full=whFull(w),hit=Math.max(0,1-(t-(whHit.get(w)||-1e4))/420),tt=calm?0:t,z=WZ*(.86+.14*w.h/8)*(1+hit*.1),ph=k*2.1;
   X.save();X.translate(x+(hit&&!calm?Math.sin(t/16)*4*hit:0),y+(calm?0:Math.sin(t/900+ph)*4));X.scale(z*L,z);X.rotate(calm?0:Math.sin(t/900+ph+1)*.05);X.translate(-120,-80);X.lineJoin=X.lineCap='round';
   const wave=px=>px<105?Math.sin(tt/330+ph+px/60)*((105-px)/105)**1.4*15:0,P=WP.map((p,i)=>[p[0],p[1]+WB[i]*full*30+wave(p[0])]),path=q=>{X.beginPath();q.forEach(p=>X.lineTo(p[0],p[1]));X.closePath()},tail=WT.map(p=>[p[0],p[1]+wave(p[0])]);
@@ -1332,7 +1339,7 @@ function paint(){
   // machines that no longer matter fold into one line, so the useful ones stay within reach
   const crewOn=nCrew()>0;let old=0;if(!S.ch&&D.raw>0)while(old<seen-5&&D.P[old]*S.b[old]<D.raw*.005&&S.b[old])old++;if(old<3)old=0;
   const my=!S.b[seen]&&cash<B[seen].c*.6,mk2=[seen,my,old,crewOn,showOld,S.ch].join();if(mk2!==machKey){machKey=mk2;$('machs').innerHTML=(old?'<button class="fold" data-a="old" title="Each makes under 0.5% of your output" aria-expanded="'+!!showOld+'"><span>'+(showOld?'Hide':'Show')+' '+(old-(crewOn?1:0))+' older machines</span><small>'+(showOld?'▴':'▾')+'</small></button>':'')+B.slice(0,seen+1).map((b,i)=>i<old&&!showOld&&!(i===0&&crewOn)?'':'<button class="mach'+(my&&i===seen?' myst':'')+(i<old?' old':'')+'" data-a="buy" data-i="'+i+'">'+ic(i)+'<div class="big">'+(my&&i===seen?'???':b.n)+'</div><div class="n big"></div><span class="pr"></span><span class="roi"></span></button>').join('')}
-  const q=QUESTS[S.q];$('quest').innerHTML=svg(ALPHRED)+(q?'<p>'+q[0]+' <b id="qv"></b></p><button data-a="claim" hidden id="qb">Collect</button>':'<p>Alphred closes the log. "All done. I may have something in my optics."</p>');
+  const q=QUESTS[qShown=qCur()];$('quest').innerHTML=svg(ALPHRED)+(q?'<p>'+q[0]+' <b id="qv"></b></p><button data-a="claim" hidden id="qb">Collect</button>':'<p>Alphred closes the log. "All done. I may have something in my optics."</p>');
   const o=tab;if(o==='shop'){live2();return showRoi()}if((o==='term'||o==='opt')&&otherTab===o)return live2();if(o==='ach'&&otherTab===o&&achK===nAch()+'')return live2();otherTab=o;$('p-other').innerHTML='<button id="shut" data-a="tab" data-t="shop" aria-label="Close panel">Close</button>'+PANE[o]();
   if(o==='market')spark2();if(o==='term'){$('tlog').scrollTop=1e6}live2();showRoi();
 }
@@ -1347,14 +1354,14 @@ const PANE={
   opt:()=>'<h2>Save</h2><div class="box"><p>'+(canSave?'Your game saves itself in this browser. Export it to keep it safe or move to another device.':'This browser blocks automatic saving: export your game before you leave.')+'</p><div class="row"><button class="go" data-a="exp">Export</button><button data-a="imp">Import</button><button data-a="savenow">Save now</button></div></div><h2 style="margin-top:18px">Settings</h2><div class="box row"><button data-a="snd">Sound: '+(S.opt.snd?'on':'off')+'</button><button data-a="fx">Particles: '+(S.opt.fx?'on':'off')+'</button><button data-a="mo">Motion: '+(S.opt.mo?'full':'reduced')+'</button><button data-a="ac">Anticheat: '+(S.opt.ac?'on':'off')+'</button><button data-a="name">Rename the mine</button></div><h2 style="margin-top:18px">Clicker</h2><div class="row">'+['Alph coin','Block'].map((n,i)=>'<button data-a="st" data-i="'+i+'"'+(i===S.opt.sh?' class="sel"':'')+'>'+n+'</button>').join('')+'<button data-a="mi">Mice around it: '+(S.opt.mi?'on':'off')+'</button></div><h2 style="margin-top:18px">Click sound</h2><div class="row">'+CLICKS.map((n,i)=>'<button data-a="cs" data-i="'+i+'"'+(i===S.opt.ck?' class="sel"':'')+'>'+n+'</button>').join('')+'</div><h2 style="margin-top:18px">Music</h2><div class="row">'+['Off','Soft','Louder'].map((n,i)=>'<button data-a="mu" data-i="'+i+'"'+(i===S.opt.mu?' class="sel"':'')+'>'+n+'</button>').join('')+'</div><h2 style="margin-top:18px">Volume of clicks and effects</h2><div class="row">'+['Low','Medium','High'].map((n,i)=>'<button data-a="vol" data-i="'+i+'"'+(i===S.opt.vol?' class="sel"':'')+'>'+n+'</button>').join('')+''+(S.cat&&S.cat<NAP?'<button data-a="purr">Hear the purr</button>':'')+'</div><h2 style="margin-top:18px">Scenery</h2><p class="dim">New places are offered to you as you mine. Everything you have reached stays here.</p><div class="row">'+ERAS.map((e,i)=>i===2||S.all>=e[0]?'<button data-a="scn" data-i="'+i+'"'+(i===S.scn?' class="sel"':'')+'>'+e[1]+'</button>':'').join('')+'</div><h2 style="margin-top:18px">Block skin</h2><div class="row" style="margin-bottom:10px">'+THEMES.map((t,i)=>'<button data-a="th" data-i="'+i+'" class="row'+(i===S.theme?' sel':'')+'"'+(t[3]()?'':' disabled')+'><i class="sw" style="background:'+t[0]+'"></i>'+(t[3]()?names[i]:'???')+'</button>').join('')+'</div><h2 style="margin-top:18px">Block emblems</h2><div class="box"><p>Pick an image for the front of the block. It stays in this browser.</p>'+['Main emblem','Powfi emblem'].map((n,k)=>'<div class="row" style="margin-bottom:8px"><label class="pick">'+n+'<input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" data-emb="'+k+'"></label><button data-a="embx" data-k="'+k+'">Reset</button></div>').join('')+'</div><h2 style="margin-top:18px">Statistics</h2><div class="box"><dl id="st"></dl></div><div class="row"><button data-a="reset">Erase everything</button></div><img class="lock" src="'+LOGO.full+'" alt="Alephium"><p class="dim" style="margin-top:10px;font-size:14px">Alphinite, a game by SpikeBlack. Guest stars: Diomark, cgi-bin and Pepper the Ghost’s cat. Community fan project, not an official Alephium product. Alephium and Powfi logos belong to their owners. Hardware names are parodies, not affiliated with any brand. Alph in this game is imaginary: no value, no wallet, no transaction.</p>'
 };
 const names=THEMES.map(t=>t.shift());
-function spark2(){document.querySelectorAll('.tok canvas').forEach(c=>{const h=hist[c.dataset.k],w=c.width=c.clientWidth*2,k=c.height=92,x=c.getContext('2d'),mx=Math.max(...h)*1.05,mn=Math.min(...h)*.95;x.lineWidth=5;x.lineJoin='round';x.strokeStyle=h[h.length-1]>=h[0]?'#35f29a':'#ff5a2b';x.beginPath();h.forEach((v,i)=>x.lineTo(h.length<2?0:i/(h.length-1)*w,k-6-(v-mn)/(mx-mn||1)*(k-12)));if(h.length<2)x.lineTo(w,k/2);x.stroke()})}
+function spark2(){document.querySelectorAll('.tok canvas').forEach(c=>{const h=S.m.h[c.dataset.k],w=c.width=c.clientWidth*2,k=c.height=92,x=c.getContext('2d'),mx=Math.max(...h)*1.05,mn=Math.min(...h)*.95;x.lineWidth=5;x.lineJoin='round';x.strokeStyle=h[h.length-1]>=h[0]?'#35f29a':'#ff5a2b';x.beginPath();h.forEach((v,i)=>x.lineTo(h.length<2?0:i/(h.length-1)*w,k-6-(v-mn)/(mx-mn||1)*(k-12)));if(h.length<2)x.lineTo(w,k/2);x.stroke()})}
 const txt=(e,s)=>{if(e&&e.textContent!==s)e.textContent=s};
 function live2(){
   milestone();txt($('hps'),f(D.hps)+' per second, '+f(D.click)+' per click');txt($('name'),S.name);const nb=D.hps*E.T*.12*E.bb;$('net').hidden=!(D.raw>0);txt($('nett'),E.T<=1?'Network: '+(E.T===1?'1 block':f(1/E.T)+' blocks')+' per second, +'+f(nb/E.T)+'/s':'Network block in '+Math.max(1,Math.ceil(E.T-S.bt))+' s: +'+f(nb));$('netb').style.transform='scaleX('+(E.T<=1?1:Math.min(1,S.bt/E.T))+')';if(netP&&E.T>1){netP=0;$('net').classList.remove('hit');void $('net').offsetWidth;$('net').classList.add('hit')}
   document.querySelectorAll('.mach').forEach(e=>{const i=+e.dataset.i,n=qty==='max'?Math.max(1,maxBuy(i)):qty,p=price(i,n);const ok=canBuy(i);e.classList.toggle('no',S.alph<p||!ok);txt(e.querySelector('.n'),S.b[i]?f(S.b[i]):'');txt(e.querySelector('.pr'),ok?(n>1?'Buy '+n+': ':'Buy: ')+f(p):'Not in this challenge')});
   document.querySelectorAll('.up[data-p]').forEach(e=>e.classList.toggle('no',S.alph<+e.dataset.p));
   document.querySelectorAll('#mods button').forEach(e=>{const i=+e.dataset.i,c=S[CD[i]];const rb=running(i);e.classList.toggle('on',!!rb);e.classList.toggle('cd',c>0&&!rb);e.setAttribute('aria-disabled',c>0);txt(e.children[2],rb?(i===1?'Hold the block: ':'On: ')+Math.ceil(rb.t)+' s':c>0?'Ready in '+dur(c/(E.cron?2:1)):i===1&&holding()?'Hold the block':'Ready');e.lastChild.style.transform='scaleX('+(rb?Math.min(1,rb.t/rb.m):1-c/MODS[i][3])+')'});
-  const q=QUESTS[S.q];if(q&&$('qv')){const v=q[2](),ok=v>=q[1];txt($('qv'),q[1]>1?'('+f(Math.min(v,q[1]))+' / '+f(q[1])+')':'');$('qb').hidden=!ok}
+  const qi=qCur();if(qi!==qShown)dirty=true;const q=QUESTS[qShown];if(q&&$('qv')){const v=q[2](),ok=v>=q[1];txt($('qv'),q[1]>1?'('+f(Math.min(v,q[1]))+' / '+f(q[1])+')':'');$('qb').hidden=!ok}
   const bk=buffs.map(b=>b.n).join();if($('bufs').dataset.k!==bk){$('bufs').dataset.k=bk;$('bufs').innerHTML='<strong id="combo" hidden><b></b><small></small></strong>'+buffs.map(b=>'<div'+(b.bad?' class="bad"':'')+'><span></span><i></i></div>').join('');comboK=''}combo();
   buffs.forEach((b,i)=>{const e=$('bufs').children[i+1];txt(e.firstChild,b.n+', '+Math.ceil(b.t)+' s');e.lastChild.style.transform='scaleX('+b.t/b.m+')'});
   if($('gas')){txt($('gas'),'Gas: '+Math.floor(S.gas)+' / '+Math.floor(gasMax()));$('gasb').style.width=S.gas/gasMax()*100+'%';document.querySelectorAll('[data-g]').forEach(e=>{const g=+e.dataset.g,idle=+e.dataset.i===4&&!buffs.length;e.disabled=S.gas<g||idle;txt(e.nextSibling,S.gas<g?'Enough gas in '+dur((g-S.gas)*(S.tal.gas?9:18)):idle?'No bonus is running':'Ready')});const m=document.querySelector('[data-mint="0"]');if(m)txt(m,' (+'+f(D.raw*1200)+' Alph)')}
@@ -1364,7 +1371,7 @@ function live2(){
 }
 const pct=x=>+(x*100).toFixed(1)+'%';
 /* profit module display, refreshed once a second */
-function showRoi(){const on=!S.opt.ac;document.body.classList.toggle('mod',on);if(!on)return;const L=[];
+function showRoi(){const on=!S.opt.ac;document.body.classList.toggle('mod',on);if(!on){document.querySelectorAll('.best').forEach(e=>e.classList.remove('best'));return}const L=[];
   document.querySelectorAll('.mach:not(.myst)').forEach(e=>{const i=+e.dataset.i,n=qty==='max'?Math.max(1,maxBuy(i)):qty,r=canBuy(i)?roiMach(i,n):{t:1/0,add:0};txt(e.querySelector('.roi'),pay(r));L.push([e,r.t])});
   document.querySelectorAll('.up[data-id]').forEach(e=>{const u=UI[e.dataset.id];L.push([e,roiUp(u).t])});
   for(const c of ['mach','up']){let b=null,bt=1/0;const K=L.filter(([e])=>e.classList.contains(c));for(const[e,t]of K)if(t<bt){bt=t;b=e}for(const[e]of K)e.classList.toggle('best',e===b)}}
@@ -1376,9 +1383,9 @@ let pfSeen=0,newsN=0,newsT=0;
 function news(){let l=NEWS.filter(n=>n[0]()).map(n=>n[1]);if(season()==='an')l.push('Happy new year! The block resolves to let itself be mined.','Fireworks over the city. The cat pretends not to be scared.');if(season()==='noel')l.push('Santa came down the exhaust pipe. The ASIC blew him back out.');if(season()==='anniv')l.push('Happy birthday mainnet, born on November 8!');let n;do n=pick(l);while(n===$('news').textContent);$('news').textContent=n;newsT=0}
 
 /* clicks */
-let pressing=0,nameHits=0;
+let qShown=-1;let pressing=0,nameHits=0;
 /* what the page remembers outside the save: wiped when another game takes over */
-function forget(){tlog=[TLOG0];sleepAt=0;lastCmd='';rep=0;hist=TOK.map(()=>[1]);pfSeen=0;offer=pv=-1;$('offer').hidden=true;moonHits=nameHits=newsN=0;catMsg=0;fall=null;parts=[];heldG=heldN=0;$('toasts').innerHTML=$('cards').innerHTML='';queue=[];cards=[];upNow=null;$('upc').hidden=true;$('ups').classList.remove('wait');mil=-1;shown=0;showOld=0;machKey=achK='';lastAct=Date.now();otherTab=navKey=upKey=shopKey=''}
+function forget(){tlog=[TLOG0];sleepAt=0;lastCmd='';rep=0;pfSeen=0;offer=pv=-1;$('offer').hidden=true;moonHits=nameHits=newsN=0;catMsg=0;fall=null;parts=[];heldG=heldN=0;$('toasts').innerHTML=$('cards').innerHTML='';queue=[];cards=[];upNow=null;$('upc').hidden=true;$('ups').classList.remove('wait');mil=-1;shown=0;showOld=0;machKey=achK='';lastAct=Date.now();otherTab=navKey=upKey=shopKey=''}
 addEventListener('pointerdown',()=>{pressing=Date.now();active();if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()},true);
 addEventListener('pointerup',()=>setTimeout(()=>pressing=0,60),true);addEventListener('pointercancel',()=>pressing=0,true);
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
@@ -1395,7 +1402,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='fork')askFork();if(a==='ch')askCh(d.id);if(a==='chx')dialog('<h2>Give up this challenge?</h2><p>The rule is lifted and this run goes on normally. You can start the challenge again later.</p>',[['Give up',()=>{shut();endCh(0);otherTab=''}],['Keep going',shut]]);if(a==='sto')stoNext();if(a==='tx')sendTx();if(a==='fin')finale(1);if(a==='mu'){S.opt.mu=+d.i;if(+d.i)S.opt.snd=1;otherTab='';musTick()}
   if(a==='name'){if(++nameHits>=8)give('title');dialog('<h2>Name your mine</h2><input id="nm" maxlength="24" aria-label="Mine name" value="'+esc(S.name)+'">',[['Engrave',()=>{S.name=$('nm').value.trim().slice(0,24)||'My mine';checkAch();shut()}],['Cancel',shut]])}
   if(a==='snd'||a==='fx'){S.opt[a]^=1;otherTab=''}if(a==='th'){S.theme=+d.i;theme();otherTab=''}
-  if(a==='st'){S.opt.sh=+d.i;otherTab=''}if(a==='ac'){const set=v=>{S.opt.ac=v;otherTab='';dirty=true;save()};if(S.opt.ac)return dialog('<h2>Disable the anticheat?</h2><p>Alphred will look the other way. Every machine will show how long it takes to pay for itself, and the best deal, machine or upgrade, will be outlined in gold.</p><p>Hovering over them with a mouse also shows the exact numbers.</p><p class="dim">No ban, no penalty, no lost Alph. Just a slightly heavier conscience. You can switch it back on here at any time.</p>',[['Disable it',()=>{set(0);shut();toast('Anticheat: off','Alphred saw nothing.')}],['Stay honest',shut]]);set(1);toast('Anticheat: on','Your honour is restored.')}if(a==='mo'){S.opt.mo^=1;calm=!S.opt.mo;otherTab=''}if(a==='mi'){S.opt.mi^=1;otherTab=''}if(a==='vol'){S.opt.vol=+d.i;otherTab='';lastSnd=0;clickSound()}if(a==='purr'){S.opt.snd=1;purr(1)}
+  if(a==='st'){S.opt.sh=+d.i;otherTab=''}if(a==='ac'){const set=v=>{S.opt.ac=v;otherTab='';dirty=true;save();showRoi();freshTip()};if(S.opt.ac)return dialog('<h2>Disable the anticheat?</h2><p>Alphred will look the other way. Every machine will show how long it takes to pay for itself, and the best deal, machine or upgrade, will be outlined in gold.</p><p>Hovering over them with a mouse also shows the exact numbers.</p><p class="dim">No ban, no penalty, no lost Alph. Just a slightly heavier conscience. You can switch it back on here at any time.</p>',[['Disable it',()=>{set(0);shut();toast('Anticheat: off','Alphred saw nothing.')}],['Stay honest',shut]]);set(1);toast('Anticheat: on','Your honour is restored.')}if(a==='mo'){S.opt.mo^=1;calm=!S.opt.mo;otherTab=''}if(a==='mi'){S.opt.mi^=1;otherTab=''}if(a==='vol'){S.opt.vol=+d.i;otherTab='';lastSnd=0;clickSound()}if(a==='purr'){S.opt.snd=1;purr(1)}
   if(a==='cs'){S.opt.ck=+d.i;S.opt.snd=1;otherTab='';lastSnd=0;clickSound()}if(a==='scn'){S.scn=+d.i;pv=-1;eraNow=-1;otherTab=''}
   if(a==='of1'){pv=offer;eraNow=-1;flash=.5;showOffer(1)}if(a==='of0'||a==='ofn'||a==='ofy'){if(a==='ofy')S.scn=offer;S.seen=Math.max(S.seen,offer);pv=-1;eraNow=-1;offer=-1;$('offer').hidden=true;otherTab='';toast(a==='ofy'?'Scenery kept':'Scenery unchanged','You can switch whenever you like in Options, under Scenery.');save()}
   if(a==='savenow')toast(save()?'Game saved':'Saving is blocked by the browser',canSave?'In this browser, on this device.':'Use Export instead.');
@@ -1434,7 +1441,7 @@ addEventListener('keydown',e=>{active();if(finOn){if(e.key==='Escape')($('finc')
     if(n%2===0)musTick();noteTick(Math.min(250,dt*1000));
     if(n%10===0){checkAch();checkOffer();if(!document.hidden){showRoi();freshTip()}if(powfiOn()&&!pfSeen){pfSeen=1;if(!S.pfu){flash=1;toast('Powfi is live','A new power and a new tab. Switch it on and watch the block.')}dirty=true}const seen=B.filter((b,i)=>S.run>=b.c*.6).length,k=avail().map(u=>u.id).join()+seen+TABS.filter(t=>t[2]()).length;if(k!==shopKey){shopKey=k;dirty=true}
       if(!document.hidden&&now-lastAct>64000)give('zen');dream(now);
-      if((newsT+=1)>=13)news();document.title=(nugOn&&!nugOn.bad?'Nugget! ':'')+f(S.alph)+' Alph, Alphinite'}
+      party();if((newsT+=1)>=13)news();document.title=(nugOn&&!nugOn.bad?'Nugget! ':'')+f(S.alph)+' Alph, Alphinite'}
     if(n%100===0)save();
   },100);
   addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else active()});
