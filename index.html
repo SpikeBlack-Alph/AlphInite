@@ -162,7 +162,7 @@ nav.tight{gap:0}nav.tight button{padding:0 6px;font-size:15px}nav.tight small{di
 #app{position:relative}#app.heat::after{content:"";position:absolute;grid-area:1/1/5/3;inset:0;z-index:15;pointer-events:none;box-shadow:inset 0 0 0 1px var(--h),inset 0 0 16px -5px var(--h);animation:glow 1.6s ease-in-out infinite alternate}#app.h1{--h:#35f29a}#app.h2{--h:#ffcc33}#app.h3{--h:#ff7a3c}#app.hbad{--h:#b8343480}@keyframes glow{from{opacity:.35}to{opacity:.75}}
 .fold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:38px;margin-bottom:6px;background:none;border-style:dashed;color:var(--dim);font-size:15px;clip-path:none}.fold small{font-size:13px}.mach.old{opacity:.75}
 /* the powers stay perfectly still: no transition, no scaling, whole pixels */
-#mods button,#mods button:active{transition:none;transform:none!important}#mods em{font-size:14px}#mods b{font-size:16px!important}
+#mods button,#mods button:active{transition:none;transform:none!important}#mods em{font-size:14px}#mods button.on{background:#0f4a34;border-color:#d8ffe9}#mods button.on b,#mods button.on em{color:#fff}#mods b{font-size:16px!important}
 #brandb{background:none;border:0;clip-path:none;padding:0 6px!important;min-height:44px;display:grid;place-items:center}#brandb #brand{margin:0;transition:box-shadow .13s,transform .13s}#brandb:hover #brand{box-shadow:0 0 0 2px var(--j),0 0 14px var(--j);transform:scale(1.08)}
 #notes{position:fixed;z-index:41;left:calc(29% + 16px);bottom:46px;width:380px;display:grid;gap:8px}#cards{display:grid;gap:8px}.card{display:flex;align-items:center;gap:14px;text-align:left;position:relative;background:#0a231bfa;color:var(--ink);border:1px solid #ffcc33;padding:13px 16px 9px;min-height:0;clip-path:none;cursor:pointer;font-size:16px;box-shadow:0 6px 24px #000a}.card .cp{flex:none;width:64px}.card .cp svg{width:64px;height:auto;display:block}.card .cb{display:grid;gap:2px;flex:1}.card b{font-size:19px;line-height:1.15;color:#ffd35c}.card em{font-style:normal;font-weight:700;color:var(--j)}.cq{background:#ff5a2b;border-color:#ffb199;color:#1a0702}.cq b,.cq em{color:#1a0702}.cq em{font-size:20px}.card .cx{justify-self:end;font-size:13px;opacity:.7;margin-top:2px}.card:hover .cx{opacity:1}.mlist{display:grid;gap:6px;margin-top:6px}.mlist div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.2}.mlist svg{flex:none}.mlist i{display:block;font-style:normal;font-weight:700;font-size:15px}#more{justify-self:start;background:#020806e6;border:1px solid var(--line);padding:3px 10px;font-size:14px;color:#ffd35c}
 #toasts{bottom:auto!important;top:122px!important}
@@ -332,7 +332,7 @@ const MODS=[
 ['Powfi','Powfi mode','Output and clicks x3 for 60 s',480,()=>powfiOn(),'Lucky clicks recharge it 4 s faster.'],
 ['Overclock','Hold to mine','Hold the block: 20 clicks per second for 20 s',480,()=>S.clicks>=300||S.ovc,'Press and hold the block, or the space bar. No clicking needed.'],
 ['Diomark','Arcade rush','Output x5 for 30 s',600,()=>S.b[3]||S.mods,'Moderator power. Works even while you do nothing.'],
-['cgi-bin','Run script','16 auto-clicks per second for 30 s',600,()=>S.b[7]||S.mods>4,'Moderator power. The script clicks for you.'],
+['cgi-bin','Run script','16 auto-clicks per second for 30 s',600,()=>S.b[7]||S.mods>4,'Moderator power. Watch the pointers: the script clicks the block for you, and each click is worth at least 10% of a second of output.'],
 ['Ghost cat','Ghost cat','Output and clicks x3 for 30 s',900,()=>S.cat>=1000,'A gift from the cat. It works from the other side.']
 ];
 // name, edge, face, light, condition
@@ -633,6 +633,11 @@ function recalc(){
 }
 /* bonuses add up instead of multiplying: x3 and x5 make x7, plus 30% for every bonus beyond the first */
 function mult(){let s=0,k=0,bad=1,F=1;for(const b of buffs){const q=b.p||1;if(q<1)bad*=q;else if(q>1){s+=q-1;k++}if(b.c&&!b.p)F*=b.c}return{p:(1+s)*(1+.3*Math.max(0,k-1))*bad,F,k}}
+/* a click by the cgi-bin script is worth yours, and never less than 10% of a second of plain output, bonuses aside */
+let scN=0;
+/* the running buff of each power, so its button can say it is on */
+const BUFOF=[/^Powfi mode/,/^Overclock/,/^Diomark/,/^cgi-bin/,/^Ghost cat/],running=i=>buffs.find(b=>BUFOF[i].test(b.n));
+const scriptClick=()=>Math.max(D.click/D.fin,cutNow()?0:D.raw*(D.stk||1)*.1);
 function live(){ // whatever depends on temporary bonuses
   const M=mult();let p=M.p,cost=1,ac=0; for(const b of buffs){cost*=b.k||1;ac+=b.ac||0}
   D.stk=S.st>0?1+.5*S.st/(S.st+D.raw*1800):1; p*=D.stk;
@@ -662,7 +667,7 @@ function tick(dt){
   if(S.st>0){S.st+=Math.min(S.st*.01/60,D.raw*.05)*dt;live()}
   if(S.b[RK])S.gas=Math.min(gasMax(),S.gas+dt/18*(S.tal.gas?2:1));
   if(S.b[MK]){S.m.t+=dt;if(S.m.t>=20){S.m.t=0;market()}}
-  const au=(S.tal.auto1?1:0)+(S.tal.auto2?5:0)+(S.chd.mice?3:0)+D.ac;if(S.sty===7&&au)S.lb+=au*dt;if(au)gain(au*D.click/D.fin*dt);
+  const au=(S.tal.auto1?1:0)+(S.tal.auto2?5:0)+(S.chd.mice?3:0);if(S.sty===7&&au+D.ac)S.lb+=(au+D.ac)*dt;if(au)gain(au*D.click/D.fin*dt);if(D.ac){gain(D.ac*scriptClick()*dt);scN+=D.ac*dt;const n=Math.floor(scN);scN-=n;S.clicks+=n}
 }
 const gasMax=()=>Math.min(120,45+S.b[RK]*.4);
 function market(){
@@ -868,7 +873,7 @@ const roiTip=fn=>{if(S.opt.ac)return'';const r=fn();return'<dt>Cost</dt><dd>'+f(
 function worker(k){const l=CREW.map((c,i)=>i).filter(i=>S.up['m'+(i+1)]);if(!l.length)return null;const j=k%(l.length+1);return j<l.length?outfits[l[l.length-1-j]]:null}
 const helpOf=()=>D.crew.reduce((s,c,i)=>s+(c?D.P[i]*S.b[i]*c/(1+c):0),0)*(D.stk||1);
 function tipFor(e){let h='';if(e.dataset.ac){const a=AI[e.dataset.ac],on=S.ach[a[0]],hid=!on&&a[4];return '<b>'+(hid?'Secret':a[1])+'</b><p style="margin:2px 0 6px;font-size:13px;color:'+(on?TIER[MEDAL[a[0]].t][0]:'#86b8a3')+'">'+(on?TIER[MEDAL[a[0]].t][1]+' medal':'Not earned yet')+'</p><p style="margin:0">'+(hid?'Yours to find.':a[2])+'</p>'}if(e.classList.contains('mach')){const i=+e.dataset.i,my=e.classList.contains('myst');h=my?'<b>???</b><p>Keep mining to reveal this machine.</p>':'<b>'+B[i].n+'</b><p>'+B[i].s+'</p><dl><dt>Each</dt><dd>'+f(D.P[i])+'/s</dd>'+(S.b[i]?'<dt>All '+f(S.b[i])+'</dt><dd>'+f(D.P[i]*S.b[i])+'/s</dd>'+(i===0&&nCrew()?'<dt>Help to other machines</dt><dd>+'+f(helpOf())+'/s</dd>':'')+(D.crew[i]?'<dt>Thanks to the mice</dt><dd>+'+f(D.crew[i]*100)+'%</dd>':'')+'<dt>Share</dt><dd>'+(D.raw?(D.P[i]*S.b[i]/D.raw*100).toFixed(1):0)+'%</dd>':'')+roiTip(()=>roiMach(i,qty==='max'?Math.max(1,maxBuy(i)):qty))+'</dl>'}
-  else if(e.dataset.a==='mod'){const i=+e.dataset.i,m=MODS[i];h='<b>'+(i===4?m[0]:m[0]+': '+m[1].toLowerCase())+'</b><p>'+m[2]+'.</p><p>'+m[5]+'</p>'+(i===1||i===3?'':'<p>Bonuses add up: x3 and x5 make x7. Each extra one adds 30% on top, so they are a little better together.</p>')+'<dl><dt>Recharge</dt><dd>'+dur(m[3]/(E.cron?2:1))+'</dd><dt>Status</dt><dd>'+(S[CD[i]]>0?'Ready in '+dur(S[CD[i]]/(E.cron?2:1)):'Ready')+'</dd></dl>'}
+  else if(e.dataset.a==='mod'){const i=+e.dataset.i,m=MODS[i];h='<b>'+(i===4?m[0]:m[0]+': '+m[1].toLowerCase())+'</b><p>'+m[2]+'.</p><p>'+m[5]+'</p>'+(i===1||i===3?'':'<p>Bonuses add up: x3 and x5 make x7. Each extra one adds 30% on top, so they are a little better together.</p>')+'<dl><dt>Recharge</dt><dd>'+dur(m[3]/(E.cron?2:1))+'</dd><dt>Status</dt><dd>'+(running(i)?'On for '+Math.ceil(running(i).t)+' s':S[CD[i]]>0?'Ready in '+dur(S[CD[i]]/(E.cron?2:1)):'Ready')+'</dd></dl>'}
   else if(e.dataset.id){const u=UI[e.dataset.id];const nf=upInfo(u);h='<b>'+u.n+'</b><p style="margin:2px 0 0;font-size:13px;color:'+nf.c+'">'+nf.f+(nf.m>1?', level '+nf.l+' of '+nf.m:'')+'</p><p>'+u.d+'</p><dl><dt>Price</dt><dd>'+f(upc(u))+'</dd>'+roiTip(()=>roiUp(u))+'</dl>'}return h}
 const TIPS='#p-shop .mach,#p-shop .up,#mods button,#achs [data-ac]';let tipOn=null,tipH='';
 const tipKey=s=>s.dataset.ac?'[data-ac="'+s.dataset.ac+'"]':s.dataset.id?'.up[data-id="'+s.dataset.id+'"]':(s.dataset.a==='mod'?'#mods':'.mach')+(s.dataset.a==='mod'?' ':'')+'[data-i="'+s.dataset.i+'"]';
@@ -1015,8 +1020,8 @@ function rollCount(t){const dt=Math.min(.25,(t-shownAt)/1000);shownAt=t;const go
 function milestone(){const l=S.run<1e3?0:Math.floor(Math.log10(S.run)/3+1e-9);if(mil<0||l<mil){mil=l;return}if(l===mil)return;mil=l;ringT=1;fx($('cnt'),[{transform:'scale(1)'},{transform:'scale(1.18)',color:'#ffd35c',offset:.3},{transform:'scale(1)'}],700);const b=blk();float(f(10**(l*3))+' mined',b[0],b[1]-b[2]*1.3,1);say(523,.4,'sine');say(784,.6,'sine',.12)}
 /* bonus mode: one big multiplier, a glowing frame, a scene that speeds up */
 let heat=0,comboK='';
-function combo(){const M=mult(),p=M.p,c=M.F;const e=$('combo');if(!e)return;const k=p<1?'d':p>1?'p':c>1?'c':'',v=k==='c'?c:p,s=k?(k==='d'?'÷'+f(1/p):'x'+f(v)):'';e.hidden=!k;const l=k==='d'?'bad':v>=16?3:v>=6?2:v>1?1:0;
-  $('app').className=l?'heat h'+l:'';if(k)e.innerHTML!==''&&txt(e.firstChild,s);if(k)txt(e.lastChild,k==='c'?'per click':M.k>1?'output, '+M.k+' bonuses':'output');e.className='h'+l;if(s!==comboK){comboK=s;if(s)fx(e,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.18)',opacity:1,offset:.6},{transform:'none'}],300)}}
+function combo(){const M=mult(),p=M.p,c=M.F;const e=$('combo');if(!e)return;const k=p<1?'d':p>1?'p':c>1?'c':D.ac?'a':'',v=k==='c'?c:p,s=k?(k==='d'?'÷'+f(1/p):k==='a'?f(D.ac):'x'+f(v)):'';e.hidden=!k;const l=k==='d'?'bad':v>=16?3:v>=6?2:v>1?1:0;
+  $('app').className=l?'heat h'+l:'';if(k)e.innerHTML!==''&&txt(e.firstChild,s);if(k)txt(e.lastChild,k==='c'?'per click':k==='a'?'clicks per second':M.k>1?'output, '+M.k+' bonuses':'output');e.className='h'+l;if(s!==comboK){comboK=s;if(s)fx(e,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.18)',opacity:1,offset:.6},{transform:'none'}],300)}}
 const heatOf=()=>{const M=mult(),p=M.p*Math.min(4,M.F);return p>1?Math.min(3,Math.log2(p)*.55):0};
 /* ---- things worth reading wait for the player ----
    Medals and Alphred's rewards queue up. Each card stays until it is clicked, then the next one shows. */
@@ -1041,6 +1046,10 @@ function showUp(u,h0,c0){const i=upInfo(u),h1=D.raw*(D.stk||1),again=S.read[u.id
   fx(p,[{opacity:0,transform:'translate(-50%,24px) scale(.9)'},{opacity:1,transform:'translate(-50%,0) scale(1.02)',offset:.7},{opacity:1,transform:'translate(-50%,0)'}],300);fx(p.querySelector('.ui'),[{transform:'scale(.3) rotate(-20deg)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],420)}
 function hideUp(){if(!upNow)return;upNow=null;$('ups').classList.remove('wait');const p=$('upc'),x=fx(p,[{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-14px)'}],170);if(x)x.onfinish=()=>{if(!upNow)p.hidden=true};else p.hidden=true}
 function waitUp(){fx($('upc'),[{transform:'translate(-50%,0)'},{transform:'translate(calc(-50% - 7px),0)'},{transform:'translate(calc(-50% + 7px),0)'},{transform:'translate(-50%,0)'}],200)}
+/* the cgi-bin script at work: pointers hammer the block, and each hit shows what it earns */
+let ptr=[],ptrAt=0;
+function scriptShow(t){if(D.ac&&t-ptrAt>125){ptrAt=t;const[x,y,s]=blk(),a=Math.random()*6.283,q=s*(.15+Math.random()*.45),px=x-s*.18+Math.cos(a)*q,py=y+s*.18+Math.sin(a)*q;ptr.push({x:px,y:py,a,t});press(px,py,1);float('+'+f(scriptClick()),px+(Math.random()-.5)*50,py-22);if(!calm)spark(px,py,3,C)}
+  ptr=ptr.filter(p=>t-p.t<300);for(const p of ptr){const k=(t-p.t)/300,d=calm?0:Math.max(0,1-k*3)*26;X.save();X.translate(p.x+d,p.y+d);X.globalAlpha=Math.min(1,(1-k)*2);X.fillStyle='#dffbff';X.strokeStyle='#04130e';X.lineWidth=2.5;X.lineJoin='round';X.beginPath();for(const[u,v]of[[0,0],[0,21],[5,16],[9,25],[13,23],[9,15],[16,15]])X.lineTo(u,v);X.closePath();X.stroke();X.fill();X.restore()}}
 /* panels and cards */
 const enter=e=>fx(e,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],170);
 /* the scene keeps up: if frames get slow for a while, it quietly draws less */
@@ -1153,7 +1162,7 @@ function drawRain(t,k){X.font='13px "Share Tech Mono",monospace';X.textAlign='ce
 function el(x,y,a,b,c,r=0){X.fillStyle=c;X.beginPath();X.ellipse(x,y,a,b,r,0,7);X.fill()}
 let catHappy=0,moonHits=0,catMsg=0;const catFull=()=>S.catN>=PETS&&S.catD===(new Date().setHours(12,0,0,0)/864e5|0);
 function petCat(){const c=catPos();if(S.cat>=NAP){float(pick(['Zzz','zzz…','Mrr…']),c[0],c[1]-catH()*.7);return}
-  const day=new Date().setHours(12,0,0,0)/864e5|0;if(S.catD!==day){S.catD=day;S.catN=0}if(S.catN>=PETS){float(pick(['…','Hmpf','Later']),c[0],c[1]-catH());if(catMsg!==day){catMsg=day;toast('The cat has had enough for today','It turns its back on you, with love. Try again tomorrow.')}return}
+  const day=new Date().setHours(12,0,0,0)/864e5|0;if(S.catD!==day){S.catD=day;S.catN=0}if(S.catN>=PETS){float(pick(['…','Hmpf','Tomorrow']),c[0],c[1]-catH());if(catMsg!==day){catMsg=day;toast('The cat has had enough for today','It turns its back on you, with love. Try again tomorrow.')}return}
   S.catN++;S.cat++;catHappy=60;give('cat');if(S.cat%4===1||S.cat<8)float(pick(['Purr','Meow','Prrr','Mrrp?']),c[0],c[1]-catH());if(S.cat>=16){give('cat16');frag('a')}
   const b=CATB.find(b=>b[0]===S.cat),nap=S.cat===NAP;if(!nap)purr();
   if(b){recalc();checkAch();flash=.4;dirty=true;upKey='';dialog('<img src="'+uri(nap?catNap():catSvg(1))+'" alt="" style="display:block;height:150px;margin:0 auto 10px"><h2>'+b[1]+'</h2><p>'+b[2]+'</p>'+(nap?'':'<p class="dim">A gift from the cat, yours forever.</p>'),[[nap?'Sleep well':'Good cat','close']])}}
@@ -1276,7 +1285,7 @@ function draw(t){
   if(!calm)signs.forEach((r,i)=>{if(Math.sin(t/130+i*9)*Math.sin(t/811+i*4)>.82){X.fillStyle='#020806aa';X.fillRect(r[0],r[1],r[2],r[3])}});
   drawRain(t,k);
   if(season()==='an'&&!calm){for(let q=0;q<2;q++){const p=((t+q*1700)%3400)/3400,n=(t+q*1700)/3400|0,fx=W*(.15+((n*37+q*50)%70)/100),fy=H*(.3+(n*13%10)/100);X.globalAlpha=1-p;for(let i=0;i<18;i++)el(fx+Math.cos(i*.349)*p*60,fy+Math.sin(i*.349)*p*60+p*p*22,2,2,[O,J,C][n%3]);X.globalAlpha=1}}
-  coinRain(k);drawMach(t,false);drawBlock(t);drawMach(t,true);S.wh.forEach((_,i)=>drawWhale(i,t));drawCat(t);drawFall(k);catHappy=Math.max(0,catHappy-k);
+  coinRain(k);drawMach(t,false);drawBlock(t);drawMach(t,true);S.wh.forEach((_,i)=>drawWhale(i,t));scriptShow(t);drawCat(t);drawFall(k);catHappy=Math.max(0,catHappy-k);
   X.textAlign='center';for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.l-=(p.s?.016:.024)*k;if(p.coin){p.vy+=.3*k;drawCoin(p.x,p.y,p.r,Math.max(0,Math.min(1,p.l*1.6)))}else if(p.s){X.globalAlpha=Math.max(0,Math.min(1,p.l*2));X.font=(p.b?'700 28px':p.up?'700 20px':'700 17px')+' "Chakra Petch",sans-serif';X.lineWidth=4;X.strokeStyle='#020806';X.fillStyle=p.b?'#ffd35c':p.up?'#fff':G;const hw=X.measureText(p.s).width/2+6,px=Math.min(W-hw,Math.max(hw,p.x));X.strokeText(p.s,px,p.y);X.fillText(p.s,px,p.y)}else{p.vy+=.22*k;X.globalAlpha=Math.max(0,p.l);X.fillStyle=p.c;X.fillRect(p.x,p.y,p.r,p.r)}}X.globalAlpha=1;parts=parts.filter(p=>p.l>0);
   X.fillStyle='#fff';for(const s of flakes){s[1]+=s[2]*.35*k;if(s[1]>H){s[1]=0}X.globalAlpha=.75;X.fillRect(s[0]+Math.sin(t/900+s[2]*9)*8,s[1],s[2]*1.4,s[2]*1.4)}X.globalAlpha=1;
   if(flash>0){X.globalAlpha=calm||noFlash?0:Math.min(.85,flash);X.fillStyle=G;X.fillRect(0,0,W,H);X.globalAlpha=1;flash-=.03*k}
@@ -1344,7 +1353,7 @@ function live2(){
   milestone();txt($('hps'),f(D.hps)+' per second, '+f(D.click)+' per click');txt($('name'),S.name);const nb=D.hps*E.T*.12*E.bb;$('net').hidden=!(D.raw>0);txt($('nett'),E.T<=1?'Network: '+(E.T===1?'1 block':f(1/E.T)+' blocks')+' per second, +'+f(nb/E.T)+'/s':'Network block in '+Math.max(1,Math.ceil(E.T-S.bt))+' s: +'+f(nb));$('netb').style.transform='scaleX('+(E.T<=1?1:Math.min(1,S.bt/E.T))+')';if(netP&&E.T>1){netP=0;$('net').classList.remove('hit');void $('net').offsetWidth;$('net').classList.add('hit')}
   document.querySelectorAll('.mach').forEach(e=>{const i=+e.dataset.i,n=qty==='max'?Math.max(1,maxBuy(i)):qty,p=price(i,n);const ok=canBuy(i);e.classList.toggle('no',S.alph<p||!ok);txt(e.querySelector('.n'),S.b[i]?f(S.b[i]):'');txt(e.querySelector('.pr'),ok?(n>1?'Buy '+n+': ':'Buy: ')+f(p):'Not in this challenge')});
   document.querySelectorAll('.up[data-p]').forEach(e=>e.classList.toggle('no',S.alph<+e.dataset.p));
-  document.querySelectorAll('#mods button').forEach(e=>{const i=+e.dataset.i,c=S[CD[i]];e.classList.toggle('cd',c>0);e.setAttribute('aria-disabled',c>0);txt(e.children[2],c>0?'Ready in '+dur(c/(E.cron?2:1)):i===1&&holding()?'Hold the block':'Ready');e.lastChild.style.transform='scaleX('+(1-c/MODS[i][3])+')'});
+  document.querySelectorAll('#mods button').forEach(e=>{const i=+e.dataset.i,c=S[CD[i]];const rb=running(i);e.classList.toggle('on',!!rb);e.classList.toggle('cd',c>0&&!rb);e.setAttribute('aria-disabled',c>0);txt(e.children[2],rb?(i===1?'Hold the block: ':'On: ')+Math.ceil(rb.t)+' s':c>0?'Ready in '+dur(c/(E.cron?2:1)):i===1&&holding()?'Hold the block':'Ready');e.lastChild.style.transform='scaleX('+(rb?Math.min(1,rb.t/rb.m):1-c/MODS[i][3])+')'});
   const q=QUESTS[S.q];if(q&&$('qv')){const v=q[2](),ok=v>=q[1];txt($('qv'),q[1]>1?'('+f(Math.min(v,q[1]))+' / '+f(q[1])+')':'');$('qb').hidden=!ok}
   const bk=buffs.map(b=>b.n).join();if($('bufs').dataset.k!==bk){$('bufs').dataset.k=bk;$('bufs').innerHTML='<strong id="combo" hidden><b></b><small></small></strong>'+buffs.map(b=>'<div'+(b.bad?' class="bad"':'')+'><span></span><i></i></div>').join('');comboK=''}combo();
   buffs.forEach((b,i)=>{const e=$('bufs').children[i+1];txt(e.firstChild,b.n+', '+Math.ceil(b.t)+' s');e.lastChild.style.transform='scaleX('+b.t/b.m+')'});
