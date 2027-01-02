@@ -930,7 +930,7 @@ const STO=[
 ['A light in the dark','It is awake. It has no miners, no blocks, no light. It has been waiting a very long time, and it is being very polite about it.','Own at least 17 of ten different machines',()=>S.b.filter(x=>x>=17).length,10],
 ['What it learns','It wants to know how you do it. Show it that there is more than one way to mine.','Complete 3 challenges',()=>nCh(),3],
 ['Seventeen messages','It has learned to write. Send it transactions, and it will answer. Each one costs 10 minutes of output.','Exchange 17 messages',()=>S.tx,17],
-['The visitor','It talks about somebody who comes at night, walks through the wall and falls asleep on the oldest block. You think you know who that is.','Befriend the cat until it shows you how it walks through walls',()=>+(S.cat>=1000),1],
+['The visitor','It talks about somebody who comes at night, walks through the wall and falls asleep on the oldest block. You think you know who that is.','Befriend the cat until it shows you how it walks through walls',()=>S.cat,1000],
 ['Everyone on deck','A block like this has never been mined. You will need every machine there is, at the same time.','Own all 24 kinds of machine in one run',()=>S.b.filter(x=>x>0).length,NB],
 ['The last block','The shard has gathered everything it ever kept into one block. It is heavy. It is yours. Hit it.','Break the block: your own clicks count 10 times more than automatic ones',()=>S.lb,17000]
 ];
@@ -1165,9 +1165,10 @@ function paintBg(){const e=sceneOf();eraNow=e;seed=77+e*991;stars=[];leds=[];sig
 function season(){const d=new Date(),m=d.getMonth()+1,j=d.getDate();return(m===12&&j>=30)||(m===1&&j<=2)?'an':m===12&&j>=15?'noel':m===10&&j>=25?'hall':m===11&&j===8?'anniv':''}
 function drawRain(t,k){X.font='13px "Share Tech Mono",monospace';X.textAlign='center';const st=calm?0:t/90|0;for(const r of rain){if(!calm)r.y+=r.v*k*(1+heat*.8);if(r.y-r.l*15>H){r.y=-10}for(let i=0;i<r.l;i++){const y=(r.y/15|0)*15-i*15;if(y<0||y>H)continue;X.globalAlpha=(eraNow===6?.85:.42)*(1-i/r.l);X.fillStyle=i?J:'#eafff4';X.fillText(GL[(r.s+(y/15|0)*7+(i<2?st:0))%GL.length],r.x,y)}}X.globalAlpha=1}
 function el(x,y,a,b,c,r=0){X.fillStyle=c;X.beginPath();X.ellipse(x,y,a,b,r,0,7);X.fill()}
-let catHappy=0,moonHits=0,catMsg=0;const catFull=()=>S.catN>=PETS&&S.catD===(new Date().setHours(12,0,0,0)/864e5|0);
+let catHappy=0,moonHits=0,catMsg=0;/* the cat takes PETS pets, then turns away until 8 h after the first of them */
+const CATR=288e5,catOver=()=>{const d=Date.now()-S.catD;return d>=CATR||d<-6e4},catFull=()=>S.catN>=PETS&&!catOver(),catWait=()=>{const m=Math.max(1,Math.ceil((S.catD+CATR-Date.now())/6e4));return m<60?m+' min':Math.round(m/60)+' h'};
 function petCat(){const c=catPos();if(S.cat>=NAP){float(pick(['Zzz','zzz…','Mrr…']),c[0],c[1]-catH()*.7);return}
-  const day=new Date().setHours(12,0,0,0)/864e5|0;if(S.catD!==day){S.catD=day;S.catN=0}if(S.catN>=PETS){float(pick(['…','Hmpf','Tomorrow']),c[0],c[1]-catH());if(catMsg!==day){catMsg=day;toast('The cat has had enough for today','It turns its back on you, with love. Try again tomorrow.')}return}
+  if(catOver()){S.catD=Date.now();S.catN=0}if(S.catN>=PETS){float(pick(['…','Hmpf','In '+catWait()]),c[0],c[1]-catH());if(catMsg!==S.catD){catMsg=S.catD;toast('The cat has had enough for now','It turns its back on you, with love. Try again in '+catWait()+'.')}return}
   S.catN++;S.cat++;catHappy=60;give('cat');if(S.cat%4===1||S.cat<8)float(pick(['Purr','Meow','Prrr','Mrrp?']),c[0],c[1]-catH());if(S.cat>=16){give('cat16');frag('a')}
   const b=CATB.find(b=>b[0]===S.cat),nap=S.cat===NAP;if(!nap)purr();
   if(b){recalc();checkAch();flash=.4;dirty=true;upKey='';dialog('<img src="'+uri(nap?catNap():catSvg(1))+'" alt="" style="display:block;height:150px;margin:0 auto 10px"><h2>'+b[1]+'</h2><p>'+b[2]+'</p>'+(nap?'':'<p class="dim">A gift from the cat, yours forever.</p>'),[[nap?'Sleep well':'Good cat','close']])}}
